@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}Report Card{% endblock %}</title>
+<style>
+{% block styles %}{% endblock %}
+</style>
+</head>
+<body>
+
+    <div class="print-controls">
+        <button class="print-btn btn-bw" onclick="togglePrint(true)">
+            <span>🖨️</span> B&amp;W Print
+        </button>
+        <button class="print-btn btn-color" onclick="togglePrint(false)">
+            <span>🌈</span> Color Print
+        </button>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <script>
+        function togglePrint(isBW) {
+            if (isBW) {
+                document.body.classList.add('print-mode-bw');
+            }
+            // Small timeout allows the DOM to render the BW styles
+            // before the print dialog halts execution.
+            setTimeout(() => {
+                window.print();
+                // Cleanup: Remove class immediately after print dialog closes
+                document.body.classList.remove('print-mode-bw');
+            }, 100);
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

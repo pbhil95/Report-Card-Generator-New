@@ -32,6 +32,8 @@ output_reports/
 # Primary input file filled in by school staff — never commit real data.
 primary_data_input.xlsx
 primary_data_input*.xlsx
+# Also catches prefixed variants like IX_primary_data_input.xlsx
+**/*primary_data_input*.xlsx
 
 # Manual copies / accidental duplicates left in module roots
 **/primary_data_input - Copy.xlsx
@@ -58,12 +60,14 @@ _appdata/
 
 # ── Student photos (uploaded by user) ───────────────────────
 # Keep the Readme.txt inside photos/ but ignore the images.
-photos/*.jpg
-photos/*.jpeg
-photos/*.png
-photos/*.gif
-photos/*.bmp
-photos/*.webp
+# **/ prefix matches photos/ inside any subdirectory
+# (e.g. ReportCard IX/photos/, ReportCard VI-VIII/photos/, etc.)
+**/photos/*.jpg
+**/photos/*.jpeg
+**/photos/*.png
+**/photos/*.gif
+**/photos/*.bmp
+**/photos/*.webp
 
 
 # ── Runtime logs ────────────────────────────────────────────

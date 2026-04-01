@@ -1,0 +1,319 @@
+/*
+  shared/templates/common_styles.css
+  ────────────────────────────────────
+  CSS rules shared across ALL Report Card formats (VI-VIII, IX, XI).
+  Each format's own CSS file includes this file and then adds
+  format-specific overrides below.
+
+  Edit HERE to update all three formats at once.
+*/
+
+/* ===== Custom Fonts ===== */
+@font-face {
+    font-family: 'Cinzel';
+    src: url('{{ fonts_path }}Cinzel-Bold.woff2') format('woff2'),
+         url('{{ fonts_path }}Cinzel-Bold.woff') format('woff'),
+         url('{{ fonts_path }}Cinzel-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('{{ fonts_path }}PlayfairDisplay-Bold.woff2') format('woff2'),
+         url('{{ fonts_path }}PlayfairDisplay-Bold.woff') format('woff'),
+         url('{{ fonts_path }}PlayfairDisplay-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== Base Reset ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #cfd8dc;
+    margin: 0;
+    padding: 20px;
+    font-size: 11.5px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-sizing: border-box;
+}
+
+/* ===== Print Settings ===== */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 4mm;
+    }
+    body {
+        background-color: white;
+        padding: 0;
+        margin: 0;
+    }
+    .front-container, .back-page {
+        width: 100%;
+        max-width: none;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        page-break-after: always;
+    }
+    .back-page {
+        height: 100vh;
+    }
+}
+
+/* =========================================
+   PRINT CONTROLS (UI buttons — fixed overlay)
+   ========================================= */
+.print-controls {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    gap: 15px;
+    z-index: 9999;
+}
+
+.print-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+}
+
+.btn-color { background: #ff5722; }
+.btn-color:hover { background: #e64a19; }
+
+.btn-bw { background: #37474f; }
+.btn-bw:hover { background: #263238; }
+
+@media print { .print-controls { display: none !important; } }
+
+/* =========================================
+   NA / AB MARK BADGES
+   Applied by the mc() macro in shared/_macros.html.
+
+   .cell-na  → subject Not Applicable — grey,  excluded from % denominator
+   .cell-ab  → student was Absent     — amber, counts as 0 in denominator
+   ========================================= */
+
+.cell-na {
+    display: inline-block;
+    min-width: 26px;
+    padding: 1px 3px;
+    background: #e0e0e0;
+    color: #555;
+    border: 1px solid #bdbdbd;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 8pt;
+    text-align: center;
+    letter-spacing: 0.3px;
+}
+
+.cell-ab {
+    display: inline-block;
+    min-width: 26px;
+    padding: 1px 3px;
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffb74d;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 8pt;
+    text-align: center;
+    letter-spacing: 0.3px;
+}
+
+/* B&W print overrides — keep badges legible in monochrome */
+body.print-mode-bw .cell-na {
+    background: #e0e0e0 !important;
+    color: #333 !important;
+    border-color: #999 !important;
+}
+
+body.print-mode-bw .cell-ab {
+    background: #f5f5f5 !important;
+    color: #333 !important;
+    border-color: #999 !important;
+    font-style: italic;
+}
+
+@media print {
+    .cell-na {
+        background: #e0e0e0 !important;
+        color: #555 !important;
+        border: 1px solid #bdbdbd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .cell-ab {
+        background: #fff3e0 !important;
+        color: #e65100 !important;
+        border: 1px solid #ffb74d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* =========================================
+   B&W PRINT MODE — shared overrides
+   (format-specific B&W rules stay in each format's CSS)
+   ========================================= */
+
+/* 1. Universal box-sizing */
+body.print-mode-bw * {
+    -webkit-box-sizing: border-box !important;
+    -moz-box-sizing: border-box !important;
+    box-sizing: border-box !important;
+    color: black !important;
+}
+
+/* 2. Base */
+body.print-mode-bw {
+    background-color: white !important;
+}
+
+/* 3. Strip Backgrounds */
+body.print-mode-bw .bg-green,
+body.print-mode-bw .bg-pink,
+body.print-mode-bw .bg-blue,
+body.print-mode-bw .bg-scholastic,
+body.print-mode-bw .header-grid,
+body.print-mode-bw .section-header,
+body.print-mode-bw .table-header-bg,
+body.print-mode-bw .f-label,
+body.print-mode-bw .label-cell,
+body.print-mode-bw .grade-badge,
+body.print-mode-bw .badge-danger,
+body.print-mode-bw .session-badge,
+body.print-mode-bw .promotion-banner,
+body.print-mode-bw .summary-label,
+body.print-mode-bw .scholastic-label,
+body.print-mode-bw .subject-cell,
+body.print-mode-bw .attendance-term-box,
+body.print-mode-bw .attendance-overall-box,
+body.print-mode-bw .achievement-content,
+body.print-mode-bw .photo-placeholder,
+body.print-mode-bw .back-page th,
+body.print-mode-bw .back-page tr:nth-child(even),
+body.print-mode-bw .back-page tr:nth-child(odd) {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+/* 4. Header grid border restore */
+body.print-mode-bw .header-grid {
+    border: 1px solid black !important;
+    border-radius: 0 !important;
+    grid-template-columns: 150px 1fr 120px !important;
+    padding: 10px !important;
+}
+
+body.print-mode-bw .logo-box,
+body.print-mode-bw .photo-box {
+    height: 140px !important;
+}
+
+body.print-mode-bw .section-header,
+body.print-mode-bw .table-header-bg,
+body.print-mode-bw .grade-badge,
+body.print-mode-bw .badge-danger,
+body.print-mode-bw .session-badge,
+body.print-mode-bw .promotion-banner,
+body.print-mode-bw .scholastic-label,
+body.print-mode-bw .attendance-term-box,
+body.print-mode-bw .attendance-overall-box,
+body.print-mode-bw .achievement-content,
+body.print-mode-bw .photo-placeholder,
+body.print-mode-bw .student-photo-box,
+body.print-mode-bw .attendance-box {
+    border: 1px solid black !important;
+}
+
+/* Summary profile box */
+body.print-mode-bw .summary-table {
+    border: 1px solid black !important;
+}
+body.print-mode-bw .summary-row {
+    border-bottom: 1px solid black !important;
+}
+body.print-mode-bw .summary-row:last-child {
+    border-bottom: none !important;
+}
+body.print-mode-bw .summary-label {
+    border-right: 1px solid black !important;
+}
+
+/* Footer borders */
+body.print-mode-bw .footer-block {
+    border: 1px solid black !important;
+}
+body.print-mode-bw .f-label {
+    border: none !important;
+    border-right: 1px solid black !important;
+}
+
+/* 5. Table borders */
+body.print-mode-bw table,
+body.print-mode-bw th,
+body.print-mode-bw td {
+    border-collapse: collapse !important;
+}
+
+/* 6. Nested table fix */
+body.print-mode-bw .section-box,
+body.print-mode-bw .grade-scale-box,
+body.print-mode-bw .main-grid,
+body.print-mode-bw .second-row,
+body.print-mode-bw .third-row {
+    border: none !important;
+    background: transparent !important;
+}
+
+/* 7. True nested tables */
+body.print-mode-bw td:has(table),
+body.print-mode-bw th:has(table) {
+    border: none !important;
+    padding: 0 !important;
+}
+
+/* 8. Text overrides */
+body.print-mode-bw .report-title {
+    border-bottom: 1px solid black !important;
+}
+
+body.print-mode-bw .school-name {
+    text-shadow: none !important;
+}
+
+body.print-mode-bw .school-meta-inline {
+    filter: grayscale(100%) brightness(40%);
+}
+
+/* 9. Hide watermarks in B&W */
+body.print-mode-bw .watermark-text,
+body.print-mode-bw .watermark-image { display: none !important; }

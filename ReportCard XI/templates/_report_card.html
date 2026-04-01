@@ -1,0 +1,352 @@
+{#
+   _report_card.html — Class XI report card
+   mc(v) is imported from shared/_macros.html — edit there to change all formats at once.
+#}
+{% from '_macros.html' import mc %}
+
+{% macro render_report_card(student, school, school_logo, watermark_image) %}
+
+<div class="front-container">
+    <div class="header-grid">
+        <div class="logo-box">
+            <img src="{{ school_logo }}" alt="School Logo" onerror="this.style.display='none'">
+        </div>
+        <div class="header-text">
+            <div class="report-title">Report Card</div>
+            <div class="school-name">{{ school.name }}</div>
+        <div class="compact-details">
+            <div class="school-address">{{ school.address }}</div>
+            <div class="school-meta-inline">
+                <span class="meta-item affiliation">{{ school.affiliation }}</span>
+                {% if school.contact and '|' in school.contact %}
+                    {% set contact_parts = school.contact.split('|') %}
+                    <span class="meta-separator">|</span>
+                    <span class="meta-item phone"> ☎️ {{ contact_parts[0].strip() }}</span>
+                    <span class="meta-separator">|</span>
+                    <span class="meta-item "> 📩 {{ contact_parts[1].strip() }}</span>
+                {% else %}
+                    <span class="meta-separator">|</span>
+                    <span class="meta-item contact">{{ school.contact }}</span>
+                {% endif %}
+            </div>
+        </div>
+            <div class="class-info">Class : {{ student.class_section }}</div>
+            <div class="session-badge">Session : {{ student.session }}</div>
+        </div>
+        <div class="photo-box">
+            <img src="{{ student.photo_path }}" alt="Student Photo" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td class="label-cell">Roll No.</td><td>{{ student.roll_no }}</td>
+            <td class="label-cell">Apar Id</td><td>{{ student.apar_id }}</td>
+            <td class="label-cell">Student Name</td><td>{{ student.name }}</td>      
+        </tr>
+        <tr>
+            <td class="label-cell">Mother Name</td><td>{{ student.mother_name }}</td>
+            <td class="label-cell">Father Name</td><td>{{ student.father_name }}</td>
+            <td class="label-cell">DOB</td><td>{{ student.dob }}</td>
+        </tr>
+    </table>
+
+    <table class="marks-table">
+        <thead>
+            <tr class="header-row-1">
+                <th class="bg-scholastic pink-corner-header" rowspan="2">
+                    <div class="pink-container">
+                        <div class="scholastic-label">Scholastic Areas:</div>
+                        <div class="subject-name-label">Subject Name</div>
+                    </div>
+                </th>
+                <th class="bg-green" colspan="8">Term-1</th>
+                <th class="bg-pink" colspan="8">Term-2</th>
+                <th class="bg-blue" colspan="5">Overall</th>
+            </tr>
+            <tr>
+                <!-- Term 1 Columns B-I (8 columns) -->
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Marks in UT-1 (MM 40)</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Marks in UT-2 (MM 40)</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Marks in best UT</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Marks in Half Yearly Examination<br>(MM 80 / 70 / 60)</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Practical / Internal Assessment<br>(MM 20 / 30 / 40)</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Total Marks (Theory)<br>Half Yearly Examination + Best UT</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Total of Theory Marks + Best Marks<br>Converted to 100 Marks</div></th>
+                <th class="bg-green vertical-th"><div class="vertical-wrapper">Weightage (Theory) Term-1<br>(40% of H)</div></th>
+
+                <!-- Term 2 Columns J-Q (8 columns) -->
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Marks in UT-3 (MM 40)</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Marks in UT-4 (MM 40)</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Marks in Best UT</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Marks in Annual Examination<br>(MM 80 / 70 / 60)</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Practical / Internal Assessment<br>(MM 20 / 30 / 40)</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Total Marks (Theory)<br>Yearly Examination + Best UT</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Total of Theory Marks + Best Marks<br>Converted to 100 Marks</div></th>
+                <th class="bg-pink vertical-th"><div class="vertical-wrapper">Weightage (Theory) Term-2<br>(60% of P)</div></th>
+
+                <!-- Overall Columns R-V (5 columns) -->
+                <th class="bg-blue vertical-th"><div class="vertical-wrapper">Total of Weightage of Theory<br>MM 100 (I + Q)</div></th>
+                <th class="bg-blue vertical-th"><div class="vertical-wrapper">Overall Theory Marks<br>Converted to MM 80 / 70 / 60</div></th>
+                <th class="bg-blue vertical-th"><div class="vertical-wrapper">Average Marks of<br>Practical / Internal Assessment<br>MM 20 / 30 / 40(Average of F & O)</div></th>
+                <th class="bg-blue vertical-th"><div class="vertical-wrapper">Total of Theory &<br>Practical / Internal Assessment<br>MM 100 (S + T)</div></th>
+                <th class="bg-blue vertical-th"><div class="vertical-wrapper">Grades</div></th>
+            </tr>
+            <tr class="row-ids">
+                <td class="bg-scholastic">A</td>
+                <td class="bg-green">B</td> <td class="bg-green">C</td> <td class="bg-green">D</td> <td class="bg-green">E</td> <td class="bg-green">F</td> <td class="bg-green">G</td> <td class="bg-green">H</td> <td class="bg-green">I</td>
+                <td class="bg-pink">J</td> <td class="bg-pink">K</td> <td class="bg-pink">L</td> <td class="bg-pink">M</td> <td class="bg-pink">N</td> <td class="bg-pink">O</td> <td class="bg-pink">P</td> <td class="bg-pink">Q</td>
+                <td class="bg-blue">R</td> <td class="bg-blue">S</td> <td class="bg-blue">T</td> <td class="bg-blue">U</td> <td class="bg-blue">V</td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in student.subjects %}
+            <tr>
+                <td class="subject-cell">{{ subject.name }}</td>
+                
+                <!-- Term 1 Data (B-I) -->
+                <td class="bg-green">{{ mc(subject.t1.ut1) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.ut2) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.best_ut) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.hy_exam) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.practical) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.theory_total) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.theory_converted_100) }}</td>
+                <td class="bg-green">{{ mc(subject.t1.weightage_40) }}</td>
+
+                <!-- Term 2 Data (J-Q) -->
+                <td class="bg-pink">{{ mc(subject.t2.ut3) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.ut4) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.best_ut) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.annual_exam) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.practical) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.theory_total) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.theory_converted_100) }}</td>
+                <td class="bg-pink">{{ mc(subject.t2.weightage_60) }}</td>
+
+                <!-- Overall Data (R-V) -->
+                <td class="bg-blue">{{ mc(subject.overall.theory_weightage_total) }}</td>
+                <td class="bg-blue">{{ mc(subject.overall.theory_converted) }}</td>
+                <td class="bg-blue">{{ mc(subject.overall.practical_average) }}</td>
+                <td class="bg-blue col-v-bold">{{ mc(subject.overall.total_marks) }}</td>
+                <td class="bg-blue col-v-bold">{{ mc(subject.overall.grade) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div class="footer-block">
+            <div class="f-label">Overall Marks</div>
+            <div class="f-value">{{ student.overall_display }}</div>
+        </div>
+        <div class="footer-block">
+            <div class="f-label">Percentage</div>
+            <div class="f-value">{{ student.percentage }}</div>
+        </div>
+        <div class="footer-block">
+            <div class="f-label">Grade</div>
+            <div class="f-value">{{ student.grade }}</div>
+        </div>
+        <div class="footer-block">
+            <div class="f-label">Rank</div>
+            <div class="f-value">{{ student.rank }}</div>
+        </div>
+        <div class="footer-block">
+            <div class="f-label">Result</div>
+            <div class="f-value">{{ student.result }}</div>
+        </div>
+    </div>
+    {% if student.exclude_skill_subject %}
+    <p style="font-size:6.5pt; color:#777; font-style:italic; margin-top:6px; line-height:1.2; margin-bottom:0;">
+        * Overall Marks, Percentage &amp; Rank are calculated excluding Skill / Optional Subject (last subject).
+    </p>
+    {% endif %}
+</div>
+
+<div class="back-page">
+    {% if watermark_image %}
+    <div class="watermark-image">
+        <img src="{{ watermark_image }}" alt="Watermark">
+    </div>
+    {% else %}
+    <div class="watermark-text">JNV</div>
+    {% endif %}
+    
+    <div class="back-content">
+        <!-- Row 1: Co-Scholastic, Discipline, General Studies -->
+        <div class="main-grid">
+            <div class="section-box">
+                <div class="section-header">Co-Scholastic Areas<br><span style="font-size: 7.5pt; opacity: 0.8; font-weight: 400;">(5 Point Grading Scale: A–E)</span></div>
+                <table>
+                    <thead>
+                        <tr><th style="width: 60%; text-align: left; padding-left: 8px;">Activity</th><th style="width: 20%;">T1</th><th style="width: 20%;">T2</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="left-align">SEWA (Community Service)</td><td><span class="grade-badge">{{ student.sewa_t1 }}</span></td><td><span class="grade-badge">{{ student.sewa_t2 }}</span></td></tr>
+                        <tr><td class="left-align">Health & Physical Education</td><td><span class="grade-badge">{{ student.phy_t1 }}</span></td><td><span class="grade-badge">{{ student.phy_t2 }}</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="section-box">
+                <div class="section-header">Discipline<br><span style="font-size: 7.5pt; opacity: 0.8; font-weight: 400;">(3 Point Grading Scale: A, B, C)</span></div>
+                <table>
+                    <thead>
+                        <tr><th style="width: 60%; text-align: left; padding-left: 8px;">Activity</th><th style="width: 20%;">T1</th><th style="width: 20%;">T2</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="left-align">Discipline</td><td><span class="grade-badge">{{ student.disc_t1 }}</span></td><td><span class="grade-badge">{{ student.disc_t2 }}</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="section-box">
+                <div class="section-header">General Studies<br><span style="font-size: 7.5pt; opacity: 0.8; font-weight: 400;">(Grading Scale: A1–D2)</span></div>
+                <table>
+                    <thead>
+                        <tr><th style="width: 50%;">Term 1</th><th style="width: 50%;">Term 2</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr style="height: 100%;">
+                            <td style="padding: 20px; vertical-align: middle;"><span class="grade-badge" style="font-size: 11pt; padding: 4px 8px;">{{ student.general_studies_t1 }}</span></td>
+                            <td style="padding: 20px; vertical-align: middle;"><span class="grade-badge" style="font-size: 11pt; padding: 4px 8px;">{{ student.general_studies_t2 }}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Row 2: Grading Scales, Bagless Days, Attendance -->
+        <div class="second-row">
+            <div class="grade-scale-box">
+                <div class="table-header-bg">Co-Scholastic Grading Scale<br><span style="font-size: 7.5pt; opacity: 0.8; font-weight: 400;">(5-Point System)</span></div>
+                <table>
+                    <thead><tr><th style="width: 30%;">Grade</th><th style="width: 70%;">Connotation</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="grade-badge">A</span></td><td style="font-weight: 600;">EXEMPLARY</td></tr>
+                        <tr><td><span class="grade-badge">B</span></td><td style="font-weight: 600;">PROFICIENT</td></tr>
+                        <tr><td><span class="grade-badge">C</span></td><td style="font-weight: 600;">DEVELOPING</td></tr>
+                        <tr><td><span class="grade-badge">D</span></td><td style="font-weight: 600;">EMERGING</td></tr>
+                        <tr><td><span class="grade-badge">E</span></td><td style="font-weight: 600;">BEGINNER</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="section-box" style="display: flex; flex-direction: column;">
+                <div class="table-header-bg" style="font-size: 7.5pt; padding: 3px 6px;">Discipline Grading Scale <span style="opacity:0.8; font-weight:400;">(3-Point System)</span></div>
+                <table style="flex-shrink: 0;">
+                    <thead><tr><th style="width: 30%; padding: 2px 4px; font-size: 7pt;">Grade</th><th style="width: 70%; padding: 2px 4px; font-size: 7pt;">Connotation</th></tr></thead>
+                    <tbody>
+                        <tr><td style="padding: 2px 4px;"><span class="grade-badge" style="font-size: 7.5pt; padding: 1px 5px;">A</span></td><td style="font-weight: 600; font-size: 7.5pt; padding: 2px 4px;">OUTSTANDING</td></tr>
+                        <tr><td style="padding: 2px 4px;"><span class="grade-badge" style="font-size: 7.5pt; padding: 1px 5px;">B</span></td><td style="font-weight: 600; font-size: 7.5pt; padding: 2px 4px;">VERY GOOD</td></tr>
+                        <tr><td style="padding: 2px 4px;"><span class="grade-badge" style="font-size: 7.5pt; padding: 1px 5px;">C</span></td><td style="font-weight: 600; font-size: 7.5pt; padding: 2px 4px;">FAIR</td></tr>
+                    </tbody>
+                </table>
+                <div class="table-header-bg" style="font-size: 7.5pt; padding: 3px 6px; margin-top: 4px;">10 Bagless Days Participation</div>
+                <table style="flex-grow: 1;">
+                    <thead><tr><th style="width: 50%;">During Vacation</th><th style="width: 50%;">During School</th></tr></thead>
+                    <tbody>
+                        <tr style="height: 100%;">
+                            <td style="font-weight: 700; color: #15803d; font-size: 11pt; vertical-align: middle;">{{ student.bagless_vac }}</td>
+                            <td style="font-weight: 700; color: #15803d; font-size: 11pt; vertical-align: middle;">{{ student.bagless_sch }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="attendance-box">
+                <div class="table-header-bg">Attendance Record</div>
+                <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; padding: 6px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                        <div class="att-term-box">
+                            <div style="font-size: 8.5pt; font-weight:700;">Term 1</div>
+                            <div style="font-size: 8.5pt; font-weight:700;">{{ student.att_t1_p }} / {{ student.att_t1_t }}</div>
+                            <div style="color: #15803d; font-weight: 700; font-size: 9pt;">{{ student.att_t1_pct }}%</div>
+                        </div>
+                        <div class="att-term-box">
+                            <div style="font-size: 8.5pt; font-weight:700;">Term 2</div>
+                            <div style="font-size: 8.5pt; font-weight:700;">{{ student.att_t2_p }} / {{ student.att_t2_t }}</div>
+                            <div style="color: #15803d; font-weight: 700; font-size: 9pt;">{{ student.att_t2_pct }}%</div>
+                        </div>
+                    </div>
+                    <div style="background: #003366; color: white; padding: 5px; border-radius: 3px; text-align: center; font-weight: 700;">
+                        Overall: {{ student.att_overall_pct }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Row 3: Scholastic Scale, Profile, Achievement -->
+        <div class="third-row">
+            <div class="grade-scale-box">
+                <div class="table-header-bg">Scholastic Grading Scale<br><span style="font-size: 7.5pt; opacity: 0.8; font-weight: 400;">(8-Point System)</span></div>
+                <table>
+                    <tbody>
+                        <tr><td style="width: 25%;"><span class="grade-badge">A1</span></td><td>91 - 100</td></tr>
+                        <tr><td><span class="grade-badge">A2</span></td><td>81 - 90</td></tr>
+                        <tr><td><span class="grade-badge">B1</span></td><td>71 - 80</td></tr>
+                        <tr><td><span class="grade-badge">B2</span></td><td>61 - 70</td></tr>
+                        <tr><td><span class="grade-badge">C1</span></td><td>51 - 60</td></tr>
+                        <tr><td><span class="grade-badge">C2</span></td><td>41 - 50</td></tr>
+                        <tr><td><span class="grade-badge">D</span></td><td>33 - 40</td></tr>
+                        <tr><td><span class="grade-badge" style="background-color: #b91c1c;">E</span></td><td>0 - 32</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="student-photo-box">
+                <div class="table-header-bg">Student Profile & Performance</div>
+                <div class="photo-container">
+                    <div class="photo-placeholder">
+                        <img src="{{ student.photo_path }}" alt="Student" onerror="this.style.display='none'; this.parentElement.innerHTML='Photo<br>(35x45mm)'">
+                    </div>
+                    
+                    <div class="summary-table-wrapper">
+                        <div class="summary-table">
+                            <div class="summary-row"><div class="summary-label">Name</div><div class="summary-val" style="color: #003366;">{{ student.name }}</div></div>
+                            <div class="summary-row"><div class="summary-label">Roll No.</div><div class="summary-val">{{ student.roll_no }}</div></div>
+                            <div class="summary-row"><div class="summary-label">Percentage</div><div class="summary-val highlight">{{ student.percentage }}%</div></div>
+                            <div class="summary-row"><div class="summary-label">Rank</div><div class="summary-val highlight">#{{ student.rank }}</div></div>
+                            <div class="summary-row"><div class="summary-label">Class</div><div class="summary-val">{{ student.class_section }}</div></div>
+                            <div class="summary-row"><div class="summary-label">Session</div><div class="summary-val">{{ student.session }}</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="achievement-box">
+                <div class="table-header-bg">Any Outstanding Achievement/Remarks</div>
+                <div class="achievement-content">
+                    {%- set ach_lines = student.achievement.split('\n') if student.achievement else [] %}
+                    {%- if ach_lines | length > 1 %}
+                    <ul class="achievement-list">
+                        {%- for line in ach_lines %}
+                        {%- if line.strip() %}
+                        <li>{{ line.strip() }}</li>
+                        {%- endif %}
+                        {%- endfor %}
+                    </ul>
+                    {%- else %}
+                    {{ student.achievement }}
+                    {%- endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-section">
+            <div class="footer-left">
+                <div class="signature-line">Class Teacher</div>
+            </div>
+            <div class="footer-center">
+                <div class="promotion-banner">{{ student.promotion_text }}</div>
+                <div class="date-display">Date of Issue: {{ student.date_of_issue }}</div>
+            </div>
+            <div class="footer-right">
+                <div class="signature-line">Principal</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endmacro %}

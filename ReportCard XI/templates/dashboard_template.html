@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JNV Report Cards Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* ── Header ─────────────────────────────────────────────────── */
+        .header {
+            background: white; padding: 28px 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 20px;
+            text-align: center;
+        }
+        .header h1 { color: #2c3e50; font-size: 30px; margin-bottom: 8px; }
+        .header p  { color: #7f8c8d; font-size: 15px; }
+
+        .stats { display: flex; justify-content: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+        .stat-box {
+            background: #3498db; color: white; padding: 12px 22px;
+            border-radius: 10px; font-size: 16px; font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: default;
+        }
+        .stat-box.green  { background: #27ae60; }
+        .stat-box.orange { background: #e67e22; }
+        .stat-box.red    { background: #e74c3c; }
+
+        .all-link {
+            display: inline-block; margin-top: 14px;
+            text-decoration: none; color: #3498db; font-weight: bold; font-size: 14px;
+        }
+        .all-link:hover { text-decoration: underline; }
+
+        /* ── Controls ───────────────────────────────────────────────── */
+        .controls {
+            background: white; padding: 16px 20px; border-radius: 10px;
+            margin-bottom: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+        }
+        .search-box {
+            flex: 1; min-width: 200px; padding: 10px 18px; font-size: 15px;
+            border: 2px solid #ddd; border-radius: 8px; outline: none;
+        }
+        .search-box:focus { border-color: #3498db; }
+
+        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 8px 16px; border: 2px solid #ddd; border-radius: 20px;
+            background: white; cursor: pointer; font-size: 13px; font-weight: 600;
+            color: #555; transition: all 0.2s;
+        }
+        .filter-btn:hover             { border-color: #3498db; color: #3498db; }
+        .filter-btn.active            { background: #3498db; border-color: #3498db; color: white; }
+        .filter-btn.active.green-btn  { background: #27ae60; border-color: #27ae60; }
+        .filter-btn.active.red-btn    { background: #e74c3c; border-color: #e74c3c; }
+
+        .sort-group { display: flex; gap: 8px; align-items: center; }
+        .sort-label { font-size: 13px; font-weight: 600; color: #555; }
+        .sort-btn {
+            padding: 7px 13px; border: 2px solid #ddd; border-radius: 6px;
+            background: white; cursor: pointer; font-size: 12px; font-weight: 600;
+            color: #555; transition: all 0.2s;
+        }
+        .sort-btn.active { background: #764ba2; border-color: #764ba2; color: white; }
+        .sort-btn:hover  { border-color: #764ba2; color: #764ba2; }
+
+        .result-count { font-size: 13px; color: #888; margin-left: auto; }
+
+        /* ── Grid ───────────────────────────────────────────────────── */
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .student-card {
+            background: white; border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.25s, box-shadow 0.25s;
+            text-decoration: none; color: inherit;
+            display: flex; overflow: hidden;
+        }
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+        }
+        .student-card[style*="none"] { display: none !important; }
+
+        .photo-thumb {
+            width: 88px; background: #f4f4f4;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; flex-shrink: 0; overflow: hidden;
+            border-right: 1px solid #eee;
+        }
+        .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .student-info-area { padding: 14px; flex: 1; }
+        .student-header {
+            display: flex; align-items: center; margin-bottom: 8px;
+        }
+        .roll-no {
+            background: #3498db; color: white; min-width: 30px; height: 30px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 13px; flex-shrink: 0; padding: 0 4px;
+        }
+        .student-name {
+            font-size: 15px; font-weight: bold; color: #2c3e50;
+            flex: 1; margin-left: 10px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .student-meta { display: flex; flex-direction: column; gap: 5px; }
+        .meta-row { display: flex; justify-content: space-between; color: #7f8c8d; font-size: 12px; }
+        .marks  { font-weight: bold; color: #27ae60; }
+        .rank   { font-weight: bold; color: #e74c3c; }
+        .perc-badge {
+            background: #e8f5e9; color: #2e7d32;
+            padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 12px;
+        }
+        .status-pass { color: #27ae60; font-weight: bold; font-size: 12px; }
+        .status-fail { color: #e74c3c; font-weight: bold; font-size: 12px; }
+
+        /* ── No results ─────────────────────────────────────────────── */
+        .no-results {
+            display: none; text-align: center; padding: 40px;
+            background: white; border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: #888; font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🎓 PM Shri JNV Almora</h1>
+        {% if students %}
+        <p>Complete Report Cards — Session {{ students[0].session }} &nbsp;|&nbsp; Class {{ students[0].class_section }}</p>
+        {% else %}
+        <p>Report Card Dashboard</p>
+        {% endif %}
+
+        <div class="stats">
+            <div class="stat-box">👨‍🎓 Students: {{ total_students }}</div>
+            <div class="stat-box green">✅ Pass: {{ pass_count }}</div>
+            <div class="stat-box red">❌ Repeat: {{ total_students - pass_count }}</div>
+            <div class="stat-box orange">📊 Class Avg: {{ class_avg }}%</div>
+            <div class="stat-box">🏆 Highest: {{ highest_score }}%</div>
+        </div>
+        <a href="all_students_report.html" target="_blank" class="all-link">📄 View All Students Combined Report →</a>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <input type="text" class="search-box" id="searchInput"
+               placeholder="🔍 Search by name or roll number..."
+               oninput="applyFilters()">
+
+        <div class="filter-group">
+            <span class="sort-label">Filter:</span>
+            <button class="filter-btn active"       onclick="setFilter('all',  this)">All</button>
+            <button class="filter-btn green-btn"    onclick="setFilter('pass', this)">✅ Pass</button>
+            <button class="filter-btn red-btn"      onclick="setFilter('fail', this)">❌ Repeat</button>
+        </div>
+
+        <div class="sort-group">
+            <span class="sort-label">Sort by:</span>
+            <button class="sort-btn active" onclick="setSort('rank', this)">Rank</button>
+            <button class="sort-btn"        onclick="setSort('name', this)">Name</button>
+            <button class="sort-btn"        onclick="setSort('marks', this)">Marks</button>
+        </div>
+
+        <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <!-- Grid -->
+    <div class="student-grid" id="studentGrid">
+        {% for student in students %}
+        <a href="{{ student.report_filename }}" class="student-card" target="_blank"
+           data-name="{{ student.name | lower }}"
+           data-roll="{{ student.roll }}"
+           data-result="{{ student.result | lower }}"
+           data-rank="{{ student.rank }}"
+           data-marks="{{ student.marks }}"
+           data-name-sort="{{ student.name | lower }}">
+
+            <div class="photo-thumb">
+                {% if student.photo_path %}
+                    <img src="{{ student.photo_path }}" alt="Photo">
+                {% else %}
+                    <span>👤</span>
+                {% endif %}
+            </div>
+
+            <div class="student-info-area">
+                <div class="student-header">
+                    <div class="roll-no">{{ student.roll }}</div>
+                    <div class="student-name">{{ student.name }}</div>
+                </div>
+                <div class="student-meta">
+                    <div class="meta-row"><span>Father: {{ student.father }}</span></div>
+                    <div class="meta-row" style="margin-top:4px; border-top:1px solid #eee; padding-top:4px;">
+                        <span>Marks: <span class="marks">{{ student.overall_display | default(student.marks) }}</span></span>
+                        <span>Rank: <span class="rank">#{{ student.rank }}</span></span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="perc-badge">{{ student.percentage }}%</span>
+                        <span class="{{ 'status-pass' if student.result == 'Pass' else 'status-fail' }}">
+                            {{ student.result }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="no-results" id="noResults">😕 No students match your search or filter.</div>
+
+</div>
+
+<script>
+    let currentFilter = 'all';
+    let currentSort   = 'rank';
+
+    function setFilter(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function setSort(sort, btn) {
+        currentSort = sort;
+        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const grid   = document.getElementById('studentGrid');
+        const cards  = Array.from(grid.querySelectorAll('.student-card'));
+
+        let visible = 0;
+
+        // Filter
+        cards.forEach(card => {
+            const name   = card.dataset.name   || '';
+            const roll   = card.dataset.roll   || '';
+            const result = card.dataset.result || '';
+
+            const matchSearch = !search || name.includes(search) || roll.includes(search);
+            const matchFilter =
+                currentFilter === 'all'  ? true :
+                currentFilter === 'pass' ? result === 'pass' :
+                currentFilter === 'fail' ? result !== 'pass' : true;
+
+            if (matchSearch && matchFilter) {
+                card.style.display = '';
+                visible++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Sort visible cards
+        const visibleCards = cards.filter(c => c.style.display !== 'none');
+        visibleCards.sort((a, b) => {
+            if (currentSort === 'rank') {
+                return (parseInt(a.dataset.rank)  || 999) - (parseInt(b.dataset.rank) || 999);
+            } else if (currentSort === 'marks') {
+                return (parseFloat(b.dataset.marks) || 0) - (parseFloat(a.dataset.marks) || 0);
+            } else { // name
+                return (a.dataset.nameSort || '').localeCompare(b.dataset.nameSort || '');
+            }
+        });
+
+        // Re-append in sorted order (hidden cards stay at end)
+        visibleCards.forEach(c => grid.appendChild(c));
+
+        // Update count
+        document.getElementById('resultCount').textContent =
+            `Showing ${visible} of {{ total_students }}`;
+
+        document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', applyFilters);
+</script>
+</body>
+</html>

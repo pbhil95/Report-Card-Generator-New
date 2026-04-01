@@ -1,0 +1,8 @@
+{% extends "base_report.html" %}
+{% from "_report_card.html" import render_report_card %}
+
+{% block title %}Report Card - {{ student.name }}{% endblock %}
+
+{% block content %}
+{{ render_report_card(student, school, school_logo, watermark_image) }}
+{% endblock %}

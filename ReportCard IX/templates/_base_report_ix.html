@@ -1,0 +1,10 @@
+{% extends "base_report_shared.html" %}
+
+{% block title %}Report Card{% endblock %}
+
+{% block styles %}
+    {# CSS: common rules come from shared/common_styles.css (already included at top of report_styles_ix.css) #}
+    {% include "report_styles_ix.css" %}
+    {# Allow child templates to add minor specific tweaks #}
+    {% block extra_css %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "_base_report_ix.html" %}
+{% from "_report_card_component_ix.html" import render_report_card %}
+
+{% block title %}All Students Report Cards{% endblock %}
+
+{% block content %}
+
+{% for student in students %}
+    {{ render_report_card(student, school, watermark_image, school_logo) }}
+{% endfor %}
+{% endblock %}

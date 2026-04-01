@@ -1,0 +1,17 @@
+{#
+  shared/templates/_macros.html
+  ─────────────────────────────
+  Common Jinja2 macros shared across all Report Card formats (VI-VIII, IX, XI).
+
+  Usage in any format's component template:
+      {% from '_macros.html' import mc %}
+
+  mc(v) — "mark cell" renderer
+    NA  → grey  badge  (subject not applicable — excluded from % calculation)
+    AB  → amber badge  (absent — counts as 0 in denominator)
+    num → plain number string
+#}
+
+{%- macro mc(v) -%}
+{%- if v == "NA" -%}<span class="cell-na">NA</span>{%- elif v == "AB" -%}<span class="cell-ab">AB</span>{%- else -%}{{ v }}{%- endif -%}
+{%- endmacro -%}

@@ -1,0 +1,14 @@
+{% extends "base_report.html" %}
+{% from "report_card_component.html" import render_report_card %}
+
+{% block title %}All Students Report Cards{% endblock %}
+
+{% block extra_css %}
+.back-page { page-break-after: always; }
+{% endblock %}
+
+{% block content %}
+    {% for student in students %}
+        {{ render_report_card(student, school, school_logo, watermark_image) }}
+    {% endfor %}
+{% endblock %}
