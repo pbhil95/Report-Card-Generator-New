@@ -1,0 +1,128 @@
+# ============================================================
+#  JNV Report Card Generator Suite — .gitignore
+# ============================================================
+#  What IS tracked (source):
+#    - All .py source files
+#    - templates/ (HTML/CSS + fonts)
+#    - *.iss  Inno Setup scripts
+#    - *.ico / *.png / *.jpg  app assets (logo, watermark)
+#    - subjects_config.json
+#    - shared/   shared utilities
+#    - build_all.py, install_requirements.py, test_suite.py
+#    - CLAUDE.md, readme.txt
+#
+#  What is NOT tracked (generated / user data):
+#    - output_reports/   generated HTML reports
+#    - backups/ backup/  auto-backup Excel files
+#    - primary_data_input.xlsx  filled-in user data
+#    - photos/           student photos (user uploaded)
+#    - _data/ _appdata/  internal cached data files
+#    - logs/             runtime log files
+#    - dist/ build/      PyInstaller build artefacts
+#    - Installer_Output/ and *.exe  → intentionally TRACKED for distribution
+#    - __pycache__/      Python bytecode cache
+# ============================================================
+
+
+# ── Generated report output ─────────────────────────────────
+output_reports/
+
+
+# ── User data & auto-backup Excel files ─────────────────────
+# Primary input file filled in by school staff — never commit real data.
+primary_data_input.xlsx
+primary_data_input*.xlsx
+
+# Manual copies / accidental duplicates left in module roots
+**/primary_data_input - Copy.xlsx
+**/primary_data_input - copy.xlsx
+
+# Auto-backup folders created by the app before in-place edits
+backups/
+backup/
+
+# Timestamped backup files wherever they appear
+*_backup_*.xlsx
+*.xlsx.old
+temp_calc_file.xlsx
+
+
+# ── Internal cached / generated data ────────────────────────
+_data/
+_appdata/
+
+# Any stale complete_data files left in python/ folders
+**/python/complete_data.xlsx
+**/python/complete_school_data.xlsx
+
+
+# ── Student photos (uploaded by user) ───────────────────────
+# Keep the Readme.txt inside photos/ but ignore the images.
+photos/*.jpg
+photos/*.jpeg
+photos/*.png
+photos/*.gif
+photos/*.bmp
+photos/*.webp
+
+
+# ── Runtime logs ────────────────────────────────────────────
+logs/
+*.log
+
+
+# ── PyInstaller build artefacts ─────────────────────────────
+dist/
+build/
+_internal/
+*.spec
+
+
+# ── Compiled installer executable ───────────────────────────
+# Installer_Output/ and *.exe are intentionally tracked so users can
+# download the ready-to-run installer directly from GitHub.
+
+
+# ── Python bytecode cache ────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pycache
+
+
+# ── Old / scratch / bak files ───────────────────────────────
+*.bak
+*.bak_*
+*.old
+*.tmp
+*.orig
+
+
+# ── Validation / debug text outputs ─────────────────────────
+validation_report.txt
+
+
+# ── Windows OS noise ────────────────────────────────────────
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+
+# ── IDE / editor folders ────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+
+# ── pyinstaller command notes (not needed in repo) ──────────
+pyinstaller command.txt
+
+
+# ── Claude Code local settings (machine-specific) ───────────
+# Remove the next line if you WANT to share these settings with collaborators.
+.claude/settings.local.json
