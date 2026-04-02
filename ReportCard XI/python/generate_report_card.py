@@ -73,7 +73,7 @@ from validator         import validate, write_report
 
 # -----------------------------------------------------------------------------
 
-def main(dry_run: bool = False, exclude_skill_subject: bool = False) -> None:
+def main(dry_run: bool = False, exclude_skill_subject: bool = False, roll_filter=None) -> None:
     if _LOGGER_READY:
         logger = get_logger('XI', BASE_DIR)
     else:
@@ -123,6 +123,13 @@ def main(dry_run: bool = False, exclude_skill_subject: bool = False) -> None:
     school       = bundle.school
 
     # -- 5. Build + render per student --------------------------------
+    # Apply roll filter if provided (Selected Students mode)
+    if roll_filter:
+        import pandas as pd
+        bundle.students_df['Roll'] = pd.to_numeric(bundle.students_df['Roll'], errors='coerce')
+        bundle.students_df = bundle.students_df[bundle.students_df['Roll'].isin(roll_filter)]
+        logger.info(f"Roll filter applied: {sorted(roll_filter)} → {len(bundle.students_df)} student(s) selected.")
+
     all_students = []
     logger.info(f"📄 Generating {len(bundle.students_df)} individual reports...")
 

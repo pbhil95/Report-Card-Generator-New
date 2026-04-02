@@ -172,13 +172,16 @@ def get_mark_cached(cache: dict, sheet: str, roll, subj: str) -> str:
 
 # -- Main ----------------------------------------------------------------------
 
-def main(base_dir=None, progress_callback=None, exclude_skill_subject=False):
+def main(base_dir=None, progress_callback=None, exclude_skill_subject=False, roll_filter=None):
     """
     Accepts an optional base_dir so the GUI can pass its working directory
     without os.chdir().
 
     progress_callback(current: int, total: int) is called after each student
     so the GUI can show real per-student progress.
+
+    roll_filter: optional set/list of roll numbers; when provided only those
+    students are processed.
     """
     global BASE_DIR
     if base_dir:
@@ -213,13 +216,13 @@ def main(base_dir=None, progress_callback=None, exclude_skill_subject=False):
     xls = pd.ExcelFile(str(paths['EXCEL_FILE']))
     try:
         _generate(xls, paths, subjects, tmpl_individual, tmpl_combined,
-                  tmpl_dashboard, progress_callback, exclude_skill_subject)
+                  tmpl_dashboard, progress_callback, exclude_skill_subject, roll_filter)
     finally:
         xls.close()
 
 
 def _generate(xls, paths, subjects, tmpl_individual, tmpl_combined,
-              tmpl_dashboard, progress_callback, exclude_skill_subject=False):
+              tmpl_dashboard, progress_callback, exclude_skill_subject=False, roll_filter=None):
     """Inner worker -- runs with xls guaranteed to be closed by caller."""
 
     # -- School info -----------------------------------------------------------
@@ -252,14 +255,21 @@ def _generate(xls, paths, subjects, tmpl_individual, tmpl_combined,
         (df_students['Name'].astype(str).str.strip() != '')
     ]
     df_students = df_students[df_students['Roll'].notna()]
+
+    if 'Name' not in df_students.columns and 'Student Name' in df_students.columns:
+        df_students.rename(columns={'Student Name': 'Name'}, inplace=True)
+
+    # -- Roll filter (Selected Students mode) ----------------------------------
+    if roll_filter:
+        df_students['Roll'] = pd.to_numeric(df_students['Roll'], errors='coerce')
+        df_students = df_students[df_students['Roll'].isin(roll_filter)]
+        _log.info(f"Roll filter applied: {sorted(roll_filter)} → {len(df_students)} student(s) selected.")
+
     _log.info(f"Generating reports for {len(df_students)} students with valid names...")
 
     if len(df_students) == 0:
         _log.error("❌ No valid students found!")
         return
-
-    if 'Name' not in df_students.columns and 'Student Name' in df_students.columns:
-        df_students.rename(columns={'Student Name': 'Name'}, inplace=True)
 
     # -- Other (non-mark) sheets -----------------------------------------------
     # keep_default_na=False so 'NA' grades in co-scholastic etc. survive as strings

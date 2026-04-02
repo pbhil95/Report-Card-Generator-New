@@ -766,6 +766,44 @@ class ReportCardGUI:
             font=("Segoe UI", 10), bg=CLR['light'], fg=CLR['navy'])
         self.lbl_main_subjects.pack(side=tk.LEFT, padx=(4, 0))
 
+        # -- Selected Students section ----------------------------------------
+        self._roll_mode = tk.StringVar(value='all')
+        sel_container = tk.Frame(frame, bg=CLR['light'])
+        sel_container.pack(fill=tk.X, pady=(0, 4))
+
+        mode_row = tk.Frame(sel_container, bg=CLR['light'])
+        mode_row.pack(anchor=tk.W)
+        tk.Label(mode_row, text="Generate for:",
+                 font=("Segoe UI", 10, "bold"), bg=CLR['light'], fg=CLR['navy']
+                 ).pack(side=tk.LEFT, padx=(0, 8))
+        tk.Radiobutton(mode_row, text="All Students", variable=self._roll_mode,
+                       value='all', command=self._on_roll_mode_change,
+                       bg=CLR['light'], fg=CLR['navy'],
+                       font=("Segoe UI", 10)).pack(side=tk.LEFT)
+        tk.Radiobutton(mode_row, text="Selected Students", variable=self._roll_mode,
+                       value='selected', command=self._on_roll_mode_change,
+                       bg=CLR['light'], fg=CLR['navy'],
+                       font=("Segoe UI", 10)).pack(side=tk.LEFT, padx=(8, 0))
+
+        self._sel_frame = tk.Frame(sel_container, bg=CLR['light'])
+        tk.Label(self._sel_frame,
+                 text="Enter Roll Numbers (space-separated)  or use the Excel template below:",
+                 font=("Segoe UI", 9), bg=CLR['light'], fg=CLR['gray']
+                 ).pack(anchor=tk.W)
+        entry_row = tk.Frame(self._sel_frame, bg=CLR['light'])
+        entry_row.pack(fill=tk.X)
+        self._roll_entry = tk.Entry(entry_row, font=("Segoe UI", 10))
+        self._roll_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        tk.Button(entry_row, text="📋 Sample Template",
+                  command=self._download_roll_template,
+                  font=("Segoe UI", 9), bg=CLR['gray'], fg="white"
+                  ).pack(side=tk.LEFT, padx=(6, 0))
+        tk.Button(entry_row, text="📂 Upload Excel",
+                  command=self._load_rolls_from_excel,
+                  font=("Segoe UI", 9), bg=CLR['navy'], fg="white"
+                  ).pack(side=tk.LEFT, padx=(4, 0))
+        # _sel_frame starts hidden (All Students mode)
+
         self.btn_generate = tk.Button(
 
             frame, text="▶  GENERATE REPORT CARDS",
@@ -811,6 +849,147 @@ class ReportCardGUI:
             self.lbl_main_subjects.config(text="6 Main Subjects Only  (Overall Marks out of 600)")
         else:
             self.lbl_main_subjects.config(text="All 9 Subjects  (Overall Marks out of 900)")
+
+    def _on_roll_mode_change(self):
+        if self._roll_mode.get() == 'selected':
+            self._sel_frame.pack(fill=tk.X, pady=(4, 0))
+        else:
+            self._sel_frame.pack_forget()
+
+    def _get_roll_filter(self):
+        """Return a set of int roll numbers, or None for all students."""
+        if self._roll_mode.get() != 'selected':
+            return None
+        text = self._roll_entry.get().strip()
+        if not text:
+            return None
+        rolls = set()
+        for token in text.split():
+            try:
+                rolls.add(int(token))
+            except ValueError:
+                pass
+        return rolls if rolls else None
+
+    def _load_rolls_from_excel(self):
+        """Load roll numbers from an Excel file (plain list or template with Generate column)."""
+        import pandas as pd
+        filepath = filedialog.askopenfilename(
+            title="Select Excel file with Roll Numbers",
+            filetypes=[("Excel files", "*.xlsx *.xls"), ("All files", "*.*")]
+        )
+        if not filepath:
+            return
+        try:
+            df = pd.read_excel(filepath, keep_default_na=False)
+            df.columns = [str(c).strip() for c in df.columns]
+            # Detect template format (has a Generate column)
+            gen_col = next((c for c in df.columns
+                            if c.lower() in ('generate', 'generate?', 'gen')), None)
+            roll_col = next((c for c in df.columns
+                             if c.lower() in ('roll', 'roll no', 'roll number', 'rollno')), None)
+            if roll_col is None:
+                roll_col = df.columns[0]
+            if gen_col:
+                df = df[df[gen_col].astype(str).str.strip().str.lower() == 'yes']
+            rolls = []
+            for val in df[roll_col].dropna():
+                try:
+                    rolls.append(str(int(float(val))))
+                except (ValueError, TypeError):
+                    pass
+            self._roll_entry.delete(0, tk.END)
+            self._roll_entry.insert(0, ' '.join(rolls))
+            if gen_col:
+                self.log(f"Template loaded: {len(rolls)} student(s) marked 'Yes'.", "info")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load Excel file:\n{e}")
+
+    def _download_roll_template(self):
+        """Generate a selection template Excel pre-filled with Roll & Name from primary data."""
+        import pandas as pd
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill, Alignment
+        from openpyxl.worksheet.datavalidation import DataValidation
+
+        src = Path(self.data_file_path.get())
+        if not src.exists():
+            messagebox.showwarning("Warning", "Primary data file not found. Load or create the template first.")
+            return
+        try:
+            df_stu = pd.read_excel(src, sheet_name='STUDENT INFO', keep_default_na=False)
+            df_stu.columns = df_stu.columns.str.strip()
+            if 'Student Name' in df_stu.columns and 'Name' not in df_stu.columns:
+                df_stu.rename(columns={'Student Name': 'Name'}, inplace=True)
+            df_stu = df_stu[df_stu['Name'].astype(str).str.strip() != '']
+            df_stu = df_stu[df_stu['Roll'].notna()]
+            df_stu['Roll'] = pd.to_numeric(df_stu['Roll'], errors='coerce')
+            df_stu = df_stu.dropna(subset=['Roll']).sort_values('Roll')
+        except Exception as e:
+            messagebox.showerror("Error", f"Could not read STUDENT INFO:\n{e}")
+            return
+
+        save_path = filedialog.asksaveasfilename(
+            title="Save Roll Selection Template",
+            defaultextension=".xlsx",
+            initialfile="roll_selection_template.xlsx",
+            filetypes=[("Excel files", "*.xlsx"), ("All files", "*.*")]
+        )
+        if not save_path:
+            return
+
+        try:
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "Roll Selection"
+
+            # Header
+            headers = ['Roll', 'Name', 'Generate']
+            header_fill = PatternFill("solid", fgColor="1F3864")
+            header_font = Font(bold=True, color="FFFFFF", size=11)
+            for col, hdr in enumerate(headers, 1):
+                cell = ws.cell(row=1, column=col, value=hdr)
+                cell.font = header_font
+                cell.fill = header_fill
+                cell.alignment = Alignment(horizontal='center')
+
+            # Data validation for Generate column (Yes / No dropdown)
+            dv = DataValidation(type="list", formula1='"Yes,No"', allow_blank=False)
+            dv.sqref = f"C2:C{len(df_stu) + 1}"
+            ws.add_data_validation(dv)
+
+            # Rows
+            alt_fill = PatternFill("solid", fgColor="EEF2FF")
+            for i, (_, row) in enumerate(df_stu.iterrows(), start=2):
+                ws.cell(row=i, column=1, value=int(row['Roll'])).alignment = Alignment(horizontal='center')
+                ws.cell(row=i, column=2, value=str(row['Name']))
+                gen_cell = ws.cell(row=i, column=3, value='Yes')
+                gen_cell.alignment = Alignment(horizontal='center')
+                if i % 2 == 0:
+                    for col in range(1, 4):
+                        ws.cell(row=i, column=col).fill = alt_fill
+
+            # Column widths
+            ws.column_dimensions['A'].width = 10
+            ws.column_dimensions['B'].width = 30
+            ws.column_dimensions['C'].width = 14
+
+            # Freeze header
+            ws.freeze_panes = "A2"
+
+            wb.save(save_path)
+            messagebox.showinfo("Template Saved",
+                                f"Template saved with {len(df_stu)} students.\n\n"
+                                "Set 'Generate' to 'No' for students to skip,\n"
+                                "then use '📂 Upload Excel' to load your selection.")
+            # Open the file
+            try:
+                import subprocess
+                subprocess.Popen(['start', '', save_path], shell=True)
+            except Exception:
+                pass
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to create template:\n{e}")
 
     # -- Auto-fill assessments & grades ----------------------------------------
 
@@ -2479,7 +2658,11 @@ class ReportCardGUI:
 
             self.root.after(0, lambda: self.log("Step 2/2: Generating HTML reports...", "info"))
 
-            generate_report_card.main(progress_callback=self._progress_callback, main_subjects_only=self.main_subjects_only.get())
+            generate_report_card.main(
+                progress_callback=self._progress_callback,
+                main_subjects_only=self.main_subjects_only.get(),
+                roll_filter=self._get_roll_filter(),
+            )
 
 
 

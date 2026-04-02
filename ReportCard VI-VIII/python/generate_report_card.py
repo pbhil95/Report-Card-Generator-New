@@ -233,7 +233,7 @@ def _get_cached(cache: dict, sheet: str, roll, col: str, default=''):
 
 # -- Main entry point ----------------------------------------------------------
 
-def main(base_dir=None, progress_callback=None, main_subjects_only=False):
+def main(base_dir=None, progress_callback=None, main_subjects_only=False, roll_filter=None):
     global BASE_DIR
     if base_dir:
         BASE_DIR = Path(base_dir)
@@ -266,7 +266,7 @@ def main(base_dir=None, progress_callback=None, main_subjects_only=False):
     try:
         _generate(xls, paths, subjects,
                   tmpl_individual, tmpl_combined, tmpl_dashboard,
-                  progress_callback, main_subjects_only)
+                  progress_callback, main_subjects_only, roll_filter)
     finally:
         xls.close()
 
@@ -275,7 +275,7 @@ def main(base_dir=None, progress_callback=None, main_subjects_only=False):
 
 def _generate(xls, paths, subjects,
               tmpl_individual, tmpl_combined, tmpl_dashboard,
-              progress_callback, main_subjects_only=False):
+              progress_callback, main_subjects_only=False, roll_filter=None):
 
     # -- School info -----------------------------------------------------------
     try:
@@ -312,6 +312,13 @@ def _generate(xls, paths, subjects,
         (df_students['Name'].astype(str).str.strip() != '')
     ]
     df_students = df_students[df_students['Roll'].notna()]
+
+    # -- Roll filter (Selected Students mode) ----------------------------------
+    if roll_filter:
+        df_students['Roll'] = pd.to_numeric(df_students['Roll'], errors='coerce')
+        df_students = df_students[df_students['Roll'].isin(roll_filter)]
+        _log.info(f"Roll filter applied: {sorted(roll_filter)} → {len(df_students)} student(s) selected.")
+
     _log.info(f"Generating reports for {len(df_students)} students with valid names...")
 
     if len(df_students) == 0:
