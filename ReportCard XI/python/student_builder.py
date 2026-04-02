@@ -122,14 +122,21 @@ def build_student(
     except (ValueError, TypeError):
         att_overall_pct = 0.0
 
+    # -- Per-student skill subject name (from 'Skill Subject' sheet) --
+    _raw_skill = _get_other(bundle, 'Skill Subject', roll, 'Skill Subject Name', '')
+    skill_display_name = to_proper_case(str(_raw_skill).strip()) if _raw_skill else ''
+
     # -- Build subject rows --------------------------------------------
     subjects_data = []
-    for subj in opted_subjects:
-        def gm(key):
-            return _get_mark(bundle, key, roll, subj)
+    for idx, subj in enumerate(opted_subjects):
+        is_skill = (idx == len(opted_subjects) - 1)
+        display_name = skill_display_name if is_skill and skill_display_name else subj
+
+        def gm(key, s=subj):
+            return _get_mark(bundle, key, roll, s)
 
         subjects_data.append({
-            'name': subj,
+            'name': display_name,
             't1': {
                 'ut1':                  gm('pwt1'),
                 'ut2':                  gm('pwt2'),

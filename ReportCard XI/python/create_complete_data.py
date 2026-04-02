@@ -424,7 +424,7 @@ class CompleteDataGeneratorCLI:
             # (Write deferred � see after calculations)
             
             # Sheets 13-18: Other Sheets - Correct Alignment + SMART DEFAULTS
-            other_sheets = ['Co-Scholastic', 'Discipline', 'Bagless Days', 'Attendance', 'Achievements', 'General Studies']
+            other_sheets = ['Co-Scholastic', 'Discipline', 'Bagless Days', 'Attendance', 'Achievements', 'General Studies', 'Skill Subject']
             for sheet in other_sheets:
                 try:
                     df_raw = pd.read_excel(temp_path, sheet_name=sheet, engine='openpyxl')

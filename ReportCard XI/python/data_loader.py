@@ -105,6 +105,7 @@ OTHER_SHEET_NAMES = [
     'Bagless Days',
     'Attendance',
     'Achievements',
+    'Skill Subject',
 ]
 
 

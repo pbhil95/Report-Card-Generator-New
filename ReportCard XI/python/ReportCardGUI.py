@@ -2042,42 +2042,76 @@ class PrimaryDataGenerator:
 
         for i in range(count):
             is_last = (i == count - 1)
-            row_bg  = "#fff3f3" if is_last else "#f0f0f0"
-            rf = tk.Frame(self.subject_entries_frame, bg=row_bg)
-            rf.pack(fill=tk.X, pady=2)
 
-            lbl_fg  = "#c62828" if is_last else "black"
-            lbl_txt = f"Subject {i+1} (SKILL):" if is_last else f"Subject {i+1}:"
-            tk.Label(rf, text=lbl_txt, width=16, anchor=tk.W, bg=row_bg,
-                     fg=lbl_fg, font=("Segoe UI", 9, "bold" if is_last else "normal")).pack(side=tk.LEFT)
+            if is_last:
+                # ── Skill subject row ─────────────────────────────────────────
+                # rf sits directly in subject_entries_frame (same as regular
+                # rows) so there is zero x-offset difference. The purple 1-px
+                # border comes from highlightbackground, not nested frames.
+                row_bg = "#F3F0FA"
+                rf = tk.Frame(self.subject_entries_frame, bg=row_bg,
+                              highlightbackground="#673AB7", highlightthickness=1)
+                rf.pack(fill=tk.X, pady=3)
 
-            entry = tk.Entry(rf, width=28, font=("Segoe UI", 9),
-                             bg="#fff3f3" if is_last else "white",
-                             fg="#c62828" if is_last else "black")
-            default_name = self.subject_names[i] if i < len(self.subject_names) and self.subject_names[i] else f"Subject {i+1}"
-            entry.insert(0, default_name)
-            entry.pack(side=tk.LEFT, padx=5)
+                tk.Label(rf, text=f"Subject {i+1}:", width=16, anchor=tk.W,
+                         bg=row_bg, fg="#4A3080",
+                         font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+
+                entry = tk.Entry(rf, width=28, font=("Segoe UI", 9),
+                                 bg="#EDE9F6", fg="#4A3080",
+                                 relief='sunken', state='normal')
+                entry.insert(0, "Skill Subject")
+                entry.config(state='readonly')
+                entry.pack(side=tk.LEFT, padx=5)
+
+            else:
+                row_bg = "#f0f0f0"
+                rf = tk.Frame(self.subject_entries_frame, bg=row_bg)
+                rf.pack(fill=tk.X, pady=2)
+
+                tk.Label(rf, text=f"Subject {i+1}:", width=16, anchor=tk.W,
+                         bg=row_bg, fg="black",
+                         font=("Segoe UI", 9)).pack(side=tk.LEFT)
+
+                entry = tk.Entry(rf, width=28, font=("Segoe UI", 9),
+                                 bg="white", fg="black")
+                default_name = self.subject_names[i] if i < len(self.subject_names) and self.subject_names[i] else f"Subject {i+1}"
+                entry.insert(0, default_name)
+                entry.pack(side=tk.LEFT, padx=5)
+
             self.subject_entries.append(entry)
 
+            # Theory Max entry — same padx for every row keeps columns aligned
             max_entry = tk.Entry(rf, width=12, font=("Segoe UI", 9), justify='center')
             default_max = self.subject_max_marks[i] if i < len(self.subject_max_marks) else "80"
             max_entry.insert(0, default_max)
             max_entry.pack(side=tk.LEFT, padx=5)
             self.max_marks_entries.append(max_entry)
 
-            tag_txt = "SKILL/OPT" if is_last else f"SUBJ{i+1:02d}"
-            tag_fg  = "#c62828" if is_last else "gray"
-            tk.Label(rf, text=tag_txt, fg=tag_fg,
-                     font=("Segoe UI", 8, "bold" if is_last else "normal"),
-                     bg=row_bg, width=10).pack(side=tk.LEFT, padx=5)
+            if is_last:
+                # Badge + lock sit where SUBJ## tags go on regular rows
+                badge_outer = tk.Frame(rf, bg="#673AB7", padx=5, pady=2)
+                badge_outer.pack(side=tk.LEFT, padx=(0, 4))
+                tk.Label(badge_outer, text="SKILL", bg="#673AB7", fg="white",
+                         font=("Segoe UI", 8, "bold")).pack()
+                tk.Label(rf, text="\U0001F512", bg=row_bg, fg="#673AB7",
+                         font=("Segoe UI", 10)).pack(side=tk.LEFT, padx=(0, 4))
+            else:
+                tk.Label(rf, text=f"SUBJ{i+1:02d}", fg="gray",
+                         font=("Segoe UI", 8), bg=row_bg, width=10).pack(side=tk.LEFT, padx=5)
 
 
 
-        # Warning note about last subject
-        tk.Label(
-            self.subject_entries_frame,
-            text=f"⚠  Subject {count} (the last subject) is always treated as Skill / Optional Subject.",
-            font=("Segoe UI", 9, "italic"), fg="#c62828", bg="#f0f0f0").pack(anchor=tk.W, pady=(4, 0))
+        # Info note about skill subject (styled as a gentle info bar, not a warning)
+        info_bar = tk.Frame(self.subject_entries_frame, bg="#EDE9F6")
+        info_bar.pack(fill=tk.X, pady=(6, 0))
+        tk.Frame(info_bar, width=3, bg="#673AB7").pack(side=tk.LEFT, fill=tk.Y)
+        tk.Label(info_bar,
+                 text=f"  The last subject (Subject {count}) is fixed as Skill / Optional Subject."
+                      "  Its name on each report card comes from the  Skill Subject  sheet in Excel.",
+                 font=("Segoe UI", 8), fg="#4A3080", bg="#EDE9F6",
+                 anchor=tk.W, justify=tk.LEFT, wraplength=560).pack(
+                     side=tk.LEFT, padx=(4, 8), pady=4)
 
         self.log(f"Updated fields for {count} subjects.")
 
@@ -3174,6 +3208,61 @@ class PrimaryDataGenerator:
             except Exception as _me:
                 self.root.after(0, lambda: self.log(f"⚠️ Column migration skipped: {_me}"))
 
+            # ── Add 'Skill Subject' sheet for old templates that pre-date it ──
+            try:
+                from openpyxl import load_workbook as _lw2
+                _wb2 = _lw2(str(FILENAME))
+                _has_skill = 'Skill Subject' in _wb2.sheetnames
+                _wb2.close()
+                if not _has_skill:
+                    self.add_skill_subject_sheet()
+                    self.root.after(0, lambda: self.log(
+                        "✅ Added 'Skill Subject' sheet (missing from old template)"))
+            except Exception as _se:
+                self.root.after(0, lambda: self.log(f"⚠️ Could not add Skill Subject sheet: {_se}"))
+
+            # ── Ensure Subject_Master last row shows 'Skill Subject' ──────────
+            # All marks sheets and Subject_Combination reference Subject_Master
+            # via formulas, so updating this one cell propagates everywhere.
+            try:
+                from openpyxl import load_workbook as _lw3
+                _wb3 = _lw3(str(FILENAME))
+                if 'Subject_Master' in _wb3.sheetnames:
+                    _n = self.total_subjects.get()
+                    _skill_row = 5 + _n
+                    _note_row  = 6 + _n
+                    _ws_sm = _wb3['Subject_Master']
+                    _changed = False
+                    # Set last subject name to 'Skill Subject'
+                    if _ws_sm.cell(_skill_row, 2).value != 'Skill Subject':
+                        _ws_sm.cell(_skill_row, 2).value = 'Skill Subject'
+                        _changed = True
+                    # Write/refresh the hint note below the last subject row
+                    _note_txt = (
+                        "\u24d8  'Skill Subject' name is system-managed and cannot be edited here.  "
+                        "To set each student\u2019s actual skill subject name, fill column C of the "
+                        "\u2018Skill Subject\u2019 sheet."
+                    )
+                    _nc = _ws_sm.cell(_note_row, 1, _note_txt)
+                    _nc.font      = Font(name='Calibri', size=10, italic=True, color='4A3080')
+                    _nc.fill      = PatternFill(start_color='EDE9F6', end_color='EDE9F6', fill_type='solid')
+                    _nc.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
+                    try:
+                        _ws_sm.merge_cells(f'A{_note_row}:C{_note_row}')
+                    except Exception:
+                        pass  # already merged — safe to ignore
+                    _ws_sm.row_dimensions[_note_row].height = 28
+                    _wb3.save(str(FILENAME))
+                    if _changed:
+                        self.root.after(0, lambda: self.log(
+                            "🔄 Updated Subject_Master: last subject set to 'Skill Subject'"))
+                    else:
+                        self.root.after(0, lambda: self.log(
+                            "✅ Subject_Master: last subject already 'Skill Subject'"))
+                _wb3.close()
+            except Exception as _sme:
+                self.root.after(0, lambda: self.log(f"⚠️ Could not update Subject_Master: {_sme}"))
+
             self.apply_final_styles(self.total_subjects.get())
 
             if self.subject_max_marks:
@@ -3217,6 +3306,9 @@ class PrimaryDataGenerator:
             total_subjects     = self.total_subjects.get()
 
             self.subject_names = [e.get() for e in self.subject_entries]
+            # Ensure the last subject is always "Skill Subject" (read-only in GUI)
+            if self.subject_names:
+                self.subject_names[-1] = "Skill Subject"
 
             self.subject_max_marks = [e.get() for e in self.max_marks_entries]
 
@@ -3231,6 +3323,8 @@ class PrimaryDataGenerator:
             self.add_subject_master(total_subjects, self.subject_names, self.subject_max_marks)
 
             self.add_subject_combination(total_subjects)
+
+            self.add_skill_subject_sheet()
 
             self.update_marks_sheet_headers(total_subjects)
 
@@ -3446,6 +3540,14 @@ class PrimaryDataGenerator:
 
         ws = wb['Subject_Master']
 
+        # Unmerge any merged ranges in the data area (row 6+) before reading
+        # or writing cells.  The hint-note row written by a previous run is
+        # merged across A:C; openpyxl represents B and C as read-only
+        # MergedCell proxy objects, so we must unmerge first.
+        for mr in list(ws.merged_cells.ranges):
+            if mr.min_row >= 6:
+                ws.unmerge_cells(str(mr))
+
         existing = []
 
         for i in range(old_count):
@@ -3474,7 +3576,9 @@ class PrimaryDataGenerator:
 
             existing = existing[:new_count]
 
-
+        # Ensure the last subject is always "Skill Subject"
+        if existing:
+            existing[-1]['name'] = 'Skill Subject'
 
         brd = Border(left=Side(style='thin',color='B4B4B4'), right=Side(style='thin',color='B4B4B4'),
 
@@ -3509,6 +3613,22 @@ class PrimaryDataGenerator:
                 if c == 1: ws.cell(r, c).font = Font(bold=True, color='4472C4')
 
                 if c == 3: ws.cell(r, c).font = Font(bold=True)
+
+        # Re-add the hint note below the new last subject row
+        note_row = 6 + new_count
+        note_txt = (
+            "\u24d8  'Skill Subject' name is system-managed and cannot be edited here.  "
+            "To set each student\u2019s actual skill subject name, fill column C of the "
+            "\u2018Skill Subject\u2019 sheet."
+        )
+        nc = ws.cell(note_row, 1, note_txt)
+        nc.font      = Font(name='Calibri', size=10, italic=True, color='4A3080')
+        nc.fill      = PatternFill(start_color='EDE9F6', end_color='EDE9F6', fill_type='solid')
+        nc.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
+        ws.cell(note_row, 2).value = None
+        ws.cell(note_row, 3).value = None
+        ws.merge_cells(f'A{note_row}:C{note_row}')
+        ws.row_dimensions[note_row].height = 28
 
 
 
@@ -3918,8 +4038,111 @@ class PrimaryDataGenerator:
 
         ws.column_dimensions['C'].width = 18
 
+        # ── Skill Subject hint note ───────────────────────────────────────────
+        note_row = 6 + total_subjects
+        note_txt = (
+            "\u24d8  'Skill Subject' name is system-managed and cannot be edited here.  "
+            "To set each student\u2019s actual skill subject name, fill column C of the "
+            "\u2018Skill Subject\u2019 sheet."
+        )
+        nc = ws.cell(note_row, 1, note_txt)
+        nc.font      = Font(name='Calibri', size=10, italic=True, color='4A3080')
+        nc.fill      = PatternFill(start_color='EDE9F6', end_color='EDE9F6', fill_type='solid')
+        nc.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
+        ws.merge_cells(f'A{note_row}:C{note_row}')
+        ws.row_dimensions[note_row].height = 28
+
         wb.save(FILENAME)
 
+        wb.close()
+
+
+
+    def add_skill_subject_sheet(self):
+        """Add the 'Skill Subject' sheet to the template workbook.
+
+        This sheet stores each student's individual skill subject name (e.g.
+        'Information Technology', 'AI').  The data in this sheet is used at
+        report-card generation time to replace the generic 'Skill Subject'
+        label with each student's actual opted skill name.
+
+        Safe to call on old templates that do not yet have this sheet — the
+        sheet is simply inserted after Subject_Combination (or at the end).
+        If the sheet already exists the method returns immediately.
+        """
+        wb = load_workbook(FILENAME)
+
+        if 'Skill Subject' in wb.sheetnames:
+            wb.close()
+            return
+
+        n = self.total_students.get()
+
+        # Position: right after Subject_Combination if it exists
+        pos = len(wb.sheetnames)
+        if 'Subject_Combination' in wb.sheetnames:
+            pos = wb.sheetnames.index('Subject_Combination') + 1
+
+        ws = wb.create_sheet(title='Skill Subject', index=pos)
+
+        hb_color = '1F4E78'
+        hf_color = 'FFFFFF'
+        hdr_fill = PatternFill(start_color=hb_color, end_color=hb_color, fill_type='solid')
+        hdr_font = Font(name='Calibri', bold=True, color=hf_color, size=11)
+        hdr_align = Alignment(horizontal='center', vertical='center', wrap_text=True)
+        brd = Border(
+            left=Side(style='thin'), right=Side(style='thin'),
+            top=Side(style='thin'), bottom=Side(style='thin'),
+        )
+
+        headers = ['Roll', 'Name', 'Skill Subject Name']
+        col_widths = [6, 25, 35]
+        for ci, (hdr, w) in enumerate(zip(headers, col_widths), start=1):
+            c = ws.cell(1, ci, hdr)
+            c.font = hdr_font
+            c.fill = hdr_fill
+            c.alignment = hdr_align
+            c.border = brd
+            ws.column_dimensions[get_column_letter(ci)].width = w
+
+        # Instruction comment on header
+        ws['C1'].comment = Comment(
+            'Enter the skill subject name for each student\n'
+            'e.g. Information Technology, AI, Data Science',
+            'ReportCard'
+        )
+
+        samples = ['IT', 'AI', 'Data Science', 'IT', 'AI']
+        band = PatternFill(start_color='D9E1F2', end_color='D9E1F2', fill_type='solid')
+        no_fill = PatternFill(fill_type=None)
+        data_font = Font(name='Calibri', size=11)
+        cal = Alignment(horizontal='center', vertical='center')
+        left_align = Alignment(horizontal='left', vertical='center')
+
+        for i in range(1, n + 1):
+            r = i + 1
+            row_fill = band if r % 2 == 0 else no_fill
+            # Roll (formula-linked)
+            c_roll = ws.cell(r, 1, f"=IF('STUDENT INFO'!A{i+1}<>\"\", 'STUDENT INFO'!A{i+1}, \"\")")
+            c_roll.alignment = cal
+            c_roll.fill = row_fill
+            c_roll.font = data_font
+            c_roll.border = brd
+            # Name (formula-linked)
+            c_name = ws.cell(r, 2, f"=IF('STUDENT INFO'!B{i+1}<>\"\", 'STUDENT INFO'!B{i+1}, \"\")")
+            c_name.alignment = left_align
+            c_name.fill = row_fill
+            c_name.font = data_font
+            c_name.border = brd
+            # Skill Subject Name (editable)
+            skill_val = samples[i - 1] if i <= len(samples) else ''
+            c_skill = ws.cell(r, 3, skill_val)
+            c_skill.alignment = left_align
+            c_skill.fill = row_fill
+            c_skill.font = data_font
+            c_skill.border = brd
+
+        wb.save(FILENAME)
         wb.close()
 
 
@@ -4382,6 +4605,8 @@ class PrimaryDataGenerator:
 
                        top=Side(style='thin'),bottom=Side(style='thin'))
 
+        from openpyxl.cell.cell import MergedCell as _MergedCell
+
 
 
         def _configure_sheet_protection(ws, protect_sheet):
@@ -4476,6 +4701,9 @@ class PrimaryDataGenerator:
                     # Achievement column (col 3) needs wide width for multi-line entries
                     w = 8 if ci==1 else (30 if ci==2 else 60)
 
+                elif ws_name == 'Skill Subject':
+                    w = 6 if ci==1 else (25 if ci==2 else 35)
+
                 else:
                     w = 30 if ci==2 else self.subject_col_width
 
@@ -4517,6 +4745,11 @@ class PrimaryDataGenerator:
 
                 for cell in row:
 
+                    # MergedCell proxy objects (non-top-left cells of a merged
+                    # range) are read-only — skip them entirely.
+                    if isinstance(cell, _MergedCell):
+                        continue
+
                     cell.border = brd
 
                     if ws_name == 'Subject_Combination' and ri >= 5 and cell.column > 2:
@@ -4555,9 +4788,24 @@ class PrimaryDataGenerator:
 
                             cell.protection = unlocked if cell.column > 2 else locked
 
-                        elif ws_name in ['SCHOOL INFO','STUDENT INFO','Subject_Master']:
+                        elif ws_name in ['SCHOOL INFO', 'STUDENT INFO']:
 
                             cell.protection = unlocked
+
+                        elif ws_name == 'Subject_Master':
+                            # Lock only the last subject's name cell (col B) so
+                            # users cannot rename the Skill Subject in Excel.
+                            _skill_name_row = 5 + total_subjects
+                            if ri == _skill_name_row and cell.column == 2:
+                                cell.protection = locked
+                                cell.fill = PatternFill(
+                                    start_color='EDE9F6', end_color='EDE9F6',
+                                    fill_type='solid')
+                                cell.font = Font(
+                                    name='Calibri', size=11,
+                                    color='4A3080', italic=True)
+                            else:
+                                cell.protection = unlocked
 
                         else:
 
